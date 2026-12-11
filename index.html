@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image BG Remover Studio | Ajith.Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .checker-bg {
+      background-color: #11111a;
+      background-image:
+        linear-gradient(45deg, #1b1b29 25%, transparent 25%),
+        linear-gradient(-45deg, #1b1b29 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b1b29 75%),
+        linear-gradient(-45deg, transparent 75%, #1b1b29 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#07070e] text-slate-100 antialiased">
+  <header class="border-b border-white/10 bg-black/50 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-emerald-400">Ajith.Studio Lab</p>
+        <h1 class="text-lg font-bold">Image Background Remover Studio</h1>
+      </div>
+      <a href="https://ajithdv.github.io/portfolio/" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs text-slate-300 transition hover:border-violet-400 hover:text-white">Portfolio &rarr;</a>
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-12">
+    <!-- Controls -->
+    <section class="space-y-4 rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-4">
+      <div>
+        <label class="block font-mono text-xs uppercase tracking-wider text-slate-400">1. Upload Subject Image</label>
+        <input id="img-upload" type="file" accept="image/*" class="mt-2 block w-full cursor-pointer rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white" />
+      </div>
+
+      <!-- Tool Mode -->
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">2. Tool Mode</p>
+        <div class="mt-2 grid grid-cols-3 gap-1.5 font-mono text-[11px]">
+          <button type="button" data-tool="wand" class="tool-btn rounded-xl bg-violet-600 px-2 py-2 font-semibold text-white">Magic Wand</button>
+          <button type="button" data-tool="erase" class="tool-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300 hover:bg-white/20">Erase Brush</button>
+          <button type="button" data-tool="restore" class="tool-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300 hover:bg-white/20">Restore Brush</button>
+        </div>
+      </div>
+
+      <!-- Quick Auto Actions -->
+      <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+        <button id="auto-bg-btn" type="button" class="rounded-xl bg-emerald-600 px-3 py-2.5 font-semibold text-white hover:bg-emerald-500">Auto Remove BG</button>
+        <button id="undo-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 font-semibold text-slate-200 hover:bg-white/10">Undo</button>
+      </div>
+
+      <!-- Tuning Sliders -->
+      <div class="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-3.5 font-mono text-xs">
+        <div>
+          <div class="flex justify-between text-slate-400"><span>Color Tolerance</span><span id="val-tol">34</span></div>
+          <input id="sl-tol" type="range" min="4" max="110" value="34" class="w-full accent-violet-500" />
+        </div>
+        <div>
+          <div class="flex justify-between text-slate-400"><span>Edge Feather</span><span id="val-feather">12</span></div>
+          <input id="sl-feather" type="range" min="0" max="35" value="12" class="w-full accent-sky-400" />
+        </div>
+        <div>
+          <div class="flex justify-between text-slate-400"><span>Brush Size</span><span id="val-brush">28px</span></div>
+          <input id="sl-brush" type="range" min="6" max="90" value="28" class="w-full accent-rose-400" />
+        </div>
+        <label class="flex cursor-pointer items-center justify-between pt-1 text-slate-300">
+          <span>Global Chroma Key Mode</span>
+          <input id="chk-global" type="checkbox" class="h-4 w-4 accent-emerald-400" />
+        </label>
+      </div>
+
+      <!-- Background Replacer -->
+      <div class="space-y-2.5 rounded-2xl border border-white/10 bg-black/30 p-3.5 font-mono text-xs">
+        <p class="uppercase tracking-wider text-slate-400">3. Replace Background</p>
+        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+          <button type="button" data-bg="transparent" class="bg-btn rounded-lg bg-violet-600 py-1.5 text-white">Alpha</button>
+          <button type="button" data-bg="#ffffff" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">White</button>
+          <button type="button" data-bg="#090910" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">Studio</button>
+          <button type="button" data-bg="gradient" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">Neon</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-slate-400">Custom Color:</span>
+          <input id="bg-color-pick" type="color" value="#7c3aed" class="h-7 w-14 cursor-pointer rounded bg-transparent" />
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-xs">
+        <button id="reset-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 py-2.5 font-semibold text-slate-200 hover:bg-white/10">Reset Image</button>
+        <button id="export-btn" type="button" class="rounded-xl bg-violet-600 py-2.5 font-semibold text-white hover:bg-violet-500">Download PNG</button>
+      </div>
+      <p id="status-msg" class="font-mono text-[11px] text-emerald-400">Click any background color or press Auto Remove BG.</p>
+    </section>
+
+    <!-- Canvas Workspace -->
+    <section id="drop-zone" class="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-black/50 p-4 lg:col-span-8">
+      <div id="canvas-stage" class="checker-bg relative flex max-h-[560px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
+        <canvas id="bg-canvas" class="max-h-[560px] max-w-full cursor-crosshair object-contain"></canvas>
+      </div>
+      <p class="mt-3 font-mono text-[11px] text-slate-400">TIP: Click background pockets with Magic Wand, or switch to Erase/Restore Brush for fine edges.</p>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const stage = document.getElementById('canvas-stage');
+    const statusMsg = document.getElementById('status-msg');
+
+    const slTol = document.getElementById('sl-tol');
+    const slFeather = document.getElementById('sl-feather');
+    const slBrush = document.getElementById('sl-brush');
+    const chkGlobal = document.getElementById('chk-global');
+
+    let origData = null;     // Uint8ClampedArray original pixels
+    let alphaMask = null;    // Uint8Array 0..255 per pixel
+    let historyStack = [];
+    let imgW = 900, imgH = 600;
+    let tool = 'wand';
+    let bgStyle = 'transparent';
+
+    function pushHistory() {
+      if (!alphaMask) return;
+      historyStack.push(new Uint8Array(alphaMask));
+      if (historyStack.length > 15) historyStack.shift();
+    }
+
+    function buildSampleStudioSubject() {
+      imgW = 900; imgH = 600;
+      const off = document.createElement('canvas');
+      off.width = imgW; off.height = imgH;
+      const octx = off.getContext('2d');
+
+      // Green-screen studio backdrop
+      const grad = octx.createLinearGradient(0, 0, imgW, imgH);
+      grad.addColorStop(0, '#10b981');
+      grad.addColorStop(1, '#059669');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, imgW, imgH);
+
+      // Subject: Studio camera & portrait badge
+      octx.fillStyle = '#1e1b4b';
+      octx.beginPath();
+      octx.roundRect(270, 140, 360, 330, 36);
+      octx.fill();
+
+      octx.fillStyle = '#8b5cf6';
+      octx.beginPath();
+      octx.arc(450, 295, 95, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#090914';
+      octx.beginPath();
+      octx.arc(450, 295, 62, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#f43f5e';
+      octx.beginPath();
+      octx.arc(575, 195, 14, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#ffffff';
+      octx.font = 'bold 26px system-ui';
+      octx.textAlign = 'center';
+      octx.fillText('SAMPLE STUDIO SUBJECT', 450, 440);
+
+      origData = octx.getImageData(0, 0, imgW, imgH).data;
+      alphaMask = new Uint8Array(imgW * imgH).fill(255);
+      historyStack = [];
+      render();
+    }
+
+    function render() {
+      if (!origData || !alphaMask) return;
+      canvas.width = imgW;
+      canvas.height = imgH;
+      const out = ctx.createImageData(imgW, imgH);
+      for (let i = 0; i < imgW * imgH; i++) {
+        const p = i * 4;
+        out.data[p] = origData[p];
+        out.data[p + 1] = origData[p + 1];
+        out.data[p + 2] = origData[p + 2];
+        out.data[p + 3] = Math.round((origData[p + 3] * alphaMask[i]) / 255);
+      }
+      ctx.putImageData(out, 0, 0);
+
+      stage.classList.toggle('checker-bg', bgStyle === 'transparent');
+      if (bgStyle === 'transparent') {
+        stage.style.background = '';
+      } else if (bgStyle === 'gradient') {
+        stage.style.background = 'linear-gradient(135deg, #4c1d95 0%, #be185d 100%)';
+      } else {
+        stage.style.background = bgStyle;
+      }
+    }
+
+    function colorDist(idx, r0, g0, b0) {
+      const p = idx * 4;
+      const dr = origData[p] - r0;
+      const dg = origData[p + 1] - g0;
+      const db = origData[p + 2] - b0;
+      return Math.sqrt(dr * dr + dg * dg + db * db) / 1.732;
+    }
+
+    function removeBySeed(sx, sy, recordHistory = true) {
+      if (!origData) return;
+      if (recordHistory) pushHistory();
+
+      const tol = Number(slTol.value);
+      const feather = Number(slFeather.value);
+      const maxDist = tol + feather;
+      const seedIdx = sy * imgW + sx;
+      const sp = seedIdx * 4;
+      const r0 = origData[sp], g0 = origData[sp + 1], b0 = origData[sp + 2];
+
+      if (chkGlobal.checked) {
+        for (let i = 0; i < imgW * imgH; i++) {
+          const d = colorDist(i, r0, g0, b0);
+          if (d <= tol) alphaMask[i] = 0;
+          else if (d < maxDist && feather > 0) {
+            const soft = Math.round(((d - tol) / feather) * 255);
+            alphaMask[i] = Math.min(alphaMask[i], soft);
+          }
+        }
+      } else {
+        // Fast BFS flood fill from seed pixel
+        const visited = new Uint8Array(imgW * imgH);
+        const queue = new Int32Array(imgW * imgH);
+        let head = 0, tail = 0;
+        queue[tail++] = seedIdx;
+        visited[seedIdx] = 1;
+
+        while (head < tail) {
+          const cur = queue[head++];
+          const d = colorDist(cur, r0, g0, b0);
+          if (d <= tol) {
+            alphaMask[cur] = 0;
+          } else if (d < maxDist && feather > 0) {
+            const soft = Math.round(((d - tol) / feather) * 255);
+            alphaMask[cur] = Math.min(alphaMask[cur], soft);
+            continue;
+          } else {
+            continue;
+          }
+
+          const x = cur % imgW;
+          const y = (cur - x) / imgW;
+          if (x > 0 && !visited[cur - 1]) { visited[cur - 1] = 1; queue[tail++] = cur - 1; }
+          if (x + 1 < imgW && !visited[cur + 1]) { visited[cur + 1] = 1; queue[tail++] = cur + 1; }
+          if (y > 0 && !visited[cur - imgW]) { visited[cur - imgW] = 1; queue[tail++] = cur - imgW; }
+          if (y + 1 < imgH && !visited[cur + imgW]) { visited[cur + imgW] = 1; queue[tail++] = cur + imgW; }
+        }
+      }
+      render();
+    }
+
+    function paintBrush(cx, cy, targetAlpha) {
+      const r = Number(slBrush.value);
+      const rSq = r * r;
+      const x0 = Math.max(0, Math.floor(cx - r));
+      const x1 = Math.min(imgW - 1, Math.ceil(cx + r));
+      const y0 = Math.max(0, Math.floor(cy - r));
+      const y1 = Math.min(imgH - 1, Math.ceil(cy + r));
+
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx, dy = y - cy;
+          if (dx * dx + dy * dy <= rSq) {
+            alphaMask[y * imgW + x] = targetAlpha;
+          }
+        }
+      }
+      render();
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(imgW - 1, Math.floor(((e.clientX - rect.left) / rect.width) * imgW)));
+      const y = Math.max(0, Math.min(imgH - 1, Math.floor(((e.clientY - rect.top) / rect.height) * imgH)));
+      return { x, y };
+    }
+
+    let drawing = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      const { x, y } = getCanvasCoords(e);
+      if (tool === 'wand') {
+        removeBySeed(x, y, true);
+        statusMsg.textContent = `Removed background color around (${x}, ${y}).`;
+      } else {
+        pushHistory();
+        drawing = true;
+        canvas.setPointerCapture?.(e.pointerId);
+        paintBrush(x, y, tool === 'erase' ? 0 : 255);
+      }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const { x, y } = getCanvasCoords(e);
+      paintBrush(x, y, tool === 'erase' ? 0 : 255);
+    });
+    window.addEventListener('pointerup', () => { drawing = false; });
+
+    document.getElementById('auto-bg-btn').addEventListener('click', () => {
+      pushHistory();
+      removeBySeed(2, 2, false);
+      removeBySeed(imgW - 3, 2, false);
+      removeBySeed(2, imgH - 3, false);
+      removeBySeed(imgW - 3, imgH - 3, false);
+      statusMsg.textContent = 'Auto-sampled all 4 corners and removed outer background.';
+    });
+
+    document.getElementById('undo-btn').addEventListener('click', () => {
+      const prev = historyStack.pop();
+      if (prev) {
+        alphaMask = prev;
+        render();
+        statusMsg.textContent = 'Undid last action.';
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!origData) return;
+      pushHistory();
+      alphaMask.fill(255);
+      render();
+      statusMsg.textContent = 'Reset mask to original image.';
+    });
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        imgW = Math.round(img.width * scale);
+        imgH = Math.round(img.height * scale);
+        const off = document.createElement('canvas');
+        off.width = imgW; off.height = imgH;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, imgW, imgH);
+        origData = octx.getImageData(0, 0, imgW, imgH).data;
+        alphaMask = new Uint8Array(imgW * imgH).fill(255);
+        historyStack = [];
+        render();
+        statusMsg.textContent = `Loaded ${file.name} (${imgW}×${imgH}). Click Auto Remove BG or click background.`;
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    document.getElementById('img-upload').addEventListener('change', (e) => loadFile(e.target.files?.[0]));
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); });
+    dropZone.addEventListener('drop', (e) => { e.preventDefault(); loadFile(e.dataTransfer.files?.[0]); });
+
+    document.querySelectorAll('.tool-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tool = btn.dataset.tool;
+        document.querySelectorAll('.tool-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'tool-btn rounded-xl bg-violet-600 px-2 py-2 font-semibold text-white'
+            : 'tool-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300 hover:bg-white/20';
+        });
+      });
+    });
+
+    document.querySelectorAll('.bg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bgStyle = btn.dataset.bg;
+        document.querySelectorAll('.bg-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'bg-btn rounded-lg bg-violet-600 py-1.5 text-white'
+            : 'bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300';
+        });
+        render();
+      });
+    });
+
+    document.getElementById('bg-color-pick').addEventListener('input', (e) => {
+      bgStyle = e.target.value;
+      render();
+    });
+
+    slTol.addEventListener('input', () => { document.getElementById('val-tol').textContent = slTol.value; });
+    slFeather.addEventListener('input', () => { document.getElementById('val-feather').textContent = slFeather.value; });
+    slBrush.addEventListener('input', () => { document.getElementById('val-brush').textContent = `${slBrush.value}px`; });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const exp = document.createElement('canvas');
+      exp.width = imgW; exp.height = imgH;
+      const ectx = exp.getContext('2d');
+      if (bgStyle === 'gradient') {
+        const g = ectx.createLinearGradient(0, 0, imgW, imgH);
+        g.addColorStop(0, '#4c1d95');
+        g.addColorStop(1, '#be185d');
+        ectx.fillStyle = g;
+        ectx.fillRect(0, 0, imgW, imgH);
+      } else if (bgStyle !== 'transparent') {
+        ectx.fillStyle = bgStyle;
+        ectx.fillRect(0, 0, imgW, imgH);
+      }
+      ectx.drawImage(canvas, 0, 0);
+      const a = document.createElement('a');
+      a.download = bgStyle === 'transparent' ? 'ajith-cutout-transparent.png' : 'ajith-cutout-edited.png';
+      a.href = exp.toDataURL('image/png');
+      a.click();
+      statusMsg.textContent = `Downloaded ${a.download}`;
+    });
+
+    buildSampleStudioSubject();
+  </script>
+</body>
+</html>
