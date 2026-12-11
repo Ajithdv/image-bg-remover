@@ -7,20 +7,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .checker-bg {
-      background-color: #11111a;
+      background-color: #0e0e16;
       background-image:
-        linear-gradient(45deg, #1b1b29 25%, transparent 25%),
-        linear-gradient(-45deg, #1b1b29 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1b1b29 75%),
-        linear-gradient(-45deg, transparent 75%, #1b1b29 75%);
-      background-size: 24px 24px;
-      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+        linear-gradient(45deg, #171724 25%, transparent 25%),
+        linear-gradient(-45deg, #171724 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #171724 75%),
+        linear-gradient(-45deg, transparent 75%, #171724 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
     #brush-cursor {
       position: fixed;
       pointer-events: none;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75);
       border-radius: 9999px;
       transform: translate(-50%, -50%);
       z-index: 60;
@@ -28,45 +28,103 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#07070e] text-slate-100 antialiased selection:bg-violet-600">
+<body class="min-h-screen bg-[#07070c] text-slate-100 antialiased selection:bg-violet-600 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
   <div id="brush-cursor"></div>
 
-  <header class="border-b border-white/10 bg-black/50 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-      <div>
-        <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-emerald-400">Ajith.Studio AI Lab</p>
-        <h1 class="text-lg font-bold">AI Background Remover &amp; Matting Studio</h1>
+  <!-- Top Studio Bar -->
+  <header class="shrink-0 border-b border-white/10 bg-[#0a0a12]/90 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-violet-600 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/20">AI</div>
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-400">Ajith.Studio</p>
+          <h1 class="text-sm font-bold tracking-tight sm:text-base">Background Remover Studio</h1>
+        </div>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button id="compare-btn" type="button" class="rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 font-mono text-xs text-slate-200 transition hover:border-emerald-400">Hold to Compare Original</button>
-        <a href="https://ajithdv.github.io/portfolio/" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs text-slate-300 transition hover:border-violet-400 hover:text-white">Portfolio &rarr;</a>
+
+      <div class="flex items-center gap-2">
+        <button id="compare-btn" type="button" class="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 font-mono text-[11px] text-slate-200 transition hover:border-emerald-400">Hold Original</button>
+        <button id="export-btn" type="button" class="rounded-full bg-violet-600 px-4 py-1.5 font-mono text-[11px] font-bold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-500">Download PNG</button>
+        <a href="https://ajithdv.github.io/portfolio/" class="hidden rounded-full border border-white/15 px-3.5 py-1.5 font-mono text-[11px] text-slate-300 transition hover:border-white/40 sm:inline-block">Portfolio &rarr;</a>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto grid max-w-7xl gap-5 px-4 py-5 lg:grid-cols-12">
-    <!-- Left Control Sidebar -->
-    <section class="space-y-4 rounded-3xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-4">
-      <!-- Upload -->
-      <div>
-        <label class="block font-mono text-xs uppercase tracking-wider text-slate-400">1. Upload Photo, Character or Logo</label>
-        <input id="img-upload" type="file" accept="image/*" class="mt-2 block w-full cursor-pointer rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white" />
-      </div>
-
-      <!-- Primary Auto AI Section -->
-      <div class="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-300">2. Auto AI Engine</span>
-          <span id="ai-badge" class="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">NEURAL AI</span>
+  <!-- Main Workspace: Canvas First on mobile/narrow, Side-by-Side Pro Studio on Desktop -->
+  <main class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-3 sm:p-4 lg:flex-row lg:overflow-hidden">
+    <!-- Canvas Stage (First visually on mobile/narrow, Right main area on desktop) -->
+    <section id="drop-zone" class="order-first flex min-h-[380px] flex-1 flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0b0b14] shadow-2xl lg:order-last lg:min-h-0">
+      <!-- Viewport -->
+      <div id="viewport" class="checker-bg relative flex-1 overflow-hidden">
+        <div id="transform-layer" class="absolute top-1/2 left-1/2 origin-center" style="transform: translate(-50%, -50%) scale(1);">
+          <canvas id="bg-canvas" class="block rounded-lg shadow-2xl"></canvas>
         </div>
 
-        <select id="engine-select" aria-label="Background removal engine" class="w-full rounded-xl border border-white/15 bg-[#0b0b15] px-3 py-2 font-mono text-xs text-white outline-none focus:border-emerald-400">
+        <!-- Clean Empty-State Drop Overlay (shown before user uploads) -->
+        <div id="empty-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#07070e]/75 p-6 text-center backdrop-blur-sm">
+          <div class="max-w-sm rounded-3xl border border-white/15 bg-[#10101c]/95 p-6 shadow-2xl">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h2 class="mt-4 text-base font-bold text-white">Drop a Photo, Character, or Logo</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-400">
+              100% browser-based AI cutout with zoomable brush refine and alpha PNG export.
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+              <label for="img-upload" class="cursor-pointer rounded-full bg-emerald-500 px-5 py-2 font-mono text-xs font-bold text-slate-950 transition hover:bg-emerald-400">
+                Choose Image
+              </label>
+              <button id="load-sample-btn" type="button" class="rounded-full border border-white/20 bg-white/5 px-4 py-2 font-mono text-xs text-slate-200 transition hover:bg-white/10">
+                Try Sample
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Bottom Zoom & Status Pill -->
+        <div class="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex flex-wrap items-center justify-between gap-2">
+          <div class="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[11px] text-slate-200 backdrop-blur-xl">
+            <button id="zoom-out" type="button" class="px-1.5 py-0.5 hover:text-emerald-400">-</button>
+            <span id="zoom-label" class="min-w-[44px] text-center">100%</span>
+            <button id="zoom-in" type="button" class="px-1.5 py-0.5 hover:text-emerald-400">+</button>
+            <span class="mx-1 text-white/20">|</span>
+            <button id="zoom-fit" type="button" class="px-1.5 py-0.5 hover:text-emerald-400">Fit</button>
+            <button id="zoom-200" type="button" class="hidden px-1.5 py-0.5 hover:text-emerald-400 sm:inline">200%</button>
+            <button id="zoom-400" type="button" class="hidden px-1.5 py-0.5 hover:text-emerald-400 sm:inline">400%</button>
+          </div>
+          <span class="hidden rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-[10px] text-slate-400 backdrop-blur-xl md:inline">
+            Wheel: Zoom · Space+Drag: Pan · Ctrl+Z: Undo
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Left Compact Studio Inspector -->
+    <aside class="flex w-full shrink-0 flex-col gap-3.5 rounded-3xl border border-white/10 bg-white/[0.03] p-4 lg:w-[360px] lg:overflow-y-auto">
+      <!-- Upload + Quick Actions -->
+      <div class="flex items-center gap-2">
+        <label for="img-upload" class="flex-1 cursor-pointer rounded-xl border border-dashed border-white/20 bg-black/30 px-3 py-2 text-center font-mono text-xs text-slate-200 transition hover:border-emerald-400 hover:text-emerald-300">
+          + Upload Image
+        </label>
+        <input id="img-upload" type="file" accept="image/*" class="hidden" />
+        <button id="undo-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-mono text-xs text-slate-200 hover:bg-white/15">Undo</button>
+        <button id="reset-btn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-3 py-2 font-mono text-xs text-slate-200 hover:bg-white/15">Reset</button>
+      </div>
+
+      <!-- Primary AI Auto Remove Card -->
+      <div class="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-500/15 to-transparent p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300">AI Auto Cutout</span>
+          <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">RECOMMENDED</span>
+        </div>
+
+        <select id="engine-select" aria-label="Background removal engine" class="w-full rounded-xl border border-white/15 bg-[#0b0b15] px-2.5 py-2 font-mono text-[11px] text-white outline-none focus:border-emerald-400">
           <option value="modnet">Auto AI · Person &amp; Portrait Fast (MODNet)</option>
           <option value="rmbg">AI Universal · Character, Product &amp; Logo (RMBG-1.4)</option>
           <option value="logo">Logo / Icon / Solid BG Cutout (Instant + De-Halo)</option>
         </select>
 
-        <button id="auto-bg-btn" type="button" class="w-full rounded-xl bg-emerald-500 px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60">
+        <button id="auto-bg-btn" type="button" class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-60">
           Auto Remove Background
         </button>
 
@@ -78,16 +136,9 @@
         </div>
       </div>
 
-      <!-- Precision Tools + Zoom -->
+      <!-- Brush & Edge Refine -->
       <div class="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-xs uppercase tracking-wider text-slate-400">3. Precision Refine</span>
-          <div class="flex gap-1.5 font-mono text-[11px]">
-            <button id="undo-btn" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/15">Undo</button>
-            <button id="reset-btn" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-slate-200 hover:bg-white/15">Reset</button>
-          </div>
-        </div>
-
+        <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Brush &amp; Refine Tools</p>
         <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
           <button type="button" data-tool="erase" class="tool-btn rounded-xl bg-violet-600 px-2 py-2 font-semibold text-white">Erase</button>
           <button type="button" data-tool="restore" class="tool-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300 hover:bg-white/20">Restore</button>
@@ -95,7 +146,7 @@
           <button type="button" data-tool="pan" class="tool-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300 hover:bg-white/20">Pan</button>
         </div>
 
-        <div class="space-y-2.5 font-mono text-xs">
+        <div class="space-y-2 font-mono text-[11px]">
           <div>
             <div class="flex justify-between text-slate-400"><span>Brush Size</span><span id="val-brush">28px</span></div>
             <input id="sl-brush" type="range" min="2" max="120" value="28" class="w-full accent-violet-500" />
@@ -105,7 +156,7 @@
             <input id="sl-soft" type="range" min="0" max="90" value="35" class="w-full accent-sky-400" />
           </div>
           <div>
-            <div class="flex justify-between text-slate-400"><span>Edge Halo Trim (Shrink)</span><span id="val-erode">1px</span></div>
+            <div class="flex justify-between text-slate-400"><span>Edge Halo Trim</span><span id="val-erode">1px</span></div>
             <input id="sl-erode" type="range" min="0" max="4" step="1" value="1" class="w-full accent-rose-400" />
           </div>
           <div>
@@ -119,48 +170,22 @@
         </div>
       </div>
 
-      <!-- Replace Background & Export -->
-      <div class="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-3.5 font-mono text-xs">
-        <p class="uppercase tracking-wider text-slate-400">4. Background &amp; Export</p>
-        <div class="grid grid-cols-4 gap-1.5 text-[11px]">
+      <!-- Backdrop Picker -->
+      <div class="space-y-2.5 rounded-2xl border border-white/10 bg-black/30 p-3.5 font-mono text-[11px]">
+        <div class="flex items-center justify-between">
+          <span class="uppercase tracking-wider text-slate-400">Backdrop</span>
+          <input id="bg-color-pick" type="color" value="#7c3aed" aria-label="Custom background color" class="h-6 w-10 cursor-pointer rounded bg-transparent" />
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
           <button type="button" data-bg="transparent" class="bg-btn rounded-lg bg-violet-600 py-1.5 text-white">Alpha</button>
           <button type="button" data-bg="#ffffff" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">White</button>
           <button type="button" data-bg="#090910" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">Studio</button>
           <button type="button" data-bg="gradient" class="bg-btn rounded-lg bg-white/10 py-1.5 text-slate-300">Neon</button>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-400">Custom Color:</span>
-          <input id="bg-color-pick" type="color" value="#7c3aed" class="h-7 w-14 cursor-pointer rounded bg-transparent" />
-        </div>
-        <button id="export-btn" type="button" class="w-full rounded-xl bg-violet-600 py-3 font-bold uppercase tracking-wider text-white transition hover:bg-violet-500">
-          Download PNG
-        </button>
-      </div>
-      <p id="status-msg" class="font-mono text-[11px] text-emerald-400">Upload a photo or logo and click Auto Remove Background.</p>
-    </section>
-
-    <!-- Right: Zoomable & Pannable Canvas Workspace -->
-    <section id="drop-zone" class="flex flex-col gap-3 lg:col-span-8">
-      <!-- Zoom Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 font-mono text-xs">
-        <div class="flex items-center gap-1.5">
-          <button id="zoom-out" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 hover:bg-white/15">-</button>
-          <span id="zoom-label" class="min-w-[54px] text-center text-slate-200">100%</span>
-          <button id="zoom-in" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 hover:bg-white/15">+</button>
-          <button id="zoom-fit" type="button" class="ml-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 hover:bg-white/15">Fit</button>
-          <button id="zoom-200" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 hover:bg-white/15">200%</button>
-          <button id="zoom-400" type="button" class="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 hover:bg-white/15">400%</button>
-        </div>
-        <span class="text-[11px] text-slate-400">Wheel: Zoom · Hold Space + Drag: Pan · Ctrl+Z: Undo</span>
       </div>
 
-      <!-- Viewport -->
-      <div id="viewport" class="checker-bg relative h-[560px] w-full overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
-        <div id="transform-layer" class="absolute top-1/2 left-1/2 origin-center" style="transform: translate(-50%, -50%) scale(1);">
-          <canvas id="bg-canvas" class="block shadow-2xl"></canvas>
-        </div>
-      </div>
-    </section>
+      <p id="status-msg" class="font-mono text-[11px] leading-relaxed text-emerald-400">Ready — upload an image or click Try Sample.</p>
+    </aside>
   </main>
 
   <script type="module">
@@ -177,6 +202,7 @@
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const viewport = document.getElementById('viewport');
     const transformLayer = document.getElementById('transform-layer');
+    const emptyOverlay = document.getElementById('empty-overlay');
     const brushCursor = document.getElementById('brush-cursor');
     const statusMsg = document.getElementById('status-msg');
     const autoBtn = document.getElementById('auto-bg-btn');
@@ -191,9 +217,9 @@
     const chkDefringe = document.getElementById('chk-defringe');
     const engineSelect = document.getElementById('engine-select');
 
-    let origData = null;      // Original RGBA bytes
-    let rawMask = null;       // Base alpha mask (0..255) before post-trim
-    let finalData = null;     // Processed ImageData cache for fast brush updates
+    let origData = null;
+    let rawMask = null;
+    let finalData = null;
     let historyStack = [];
     let imgW = 900, imgH = 600;
     let currentImageUrl = null;
@@ -204,7 +230,6 @@
     let panX = 0, panY = 0;
     let spaceHeld = false;
     let comparing = false;
-
     const loadedModels = {};
 
     function applyTransform() {
@@ -214,8 +239,8 @@
     }
 
     function fitToViewport() {
-      const vw = viewport.clientWidth - 32;
-      const vh = viewport.clientHeight - 32;
+      const vw = Math.max(200, viewport.clientWidth - 40);
+      const vh = Math.max(200, viewport.clientHeight - 64);
       zoom = Math.min(1, vw / Math.max(imgW, 1), vh / Math.max(imgH, 1));
       panX = 0;
       panY = 0;
@@ -242,7 +267,6 @@
       if (historyStack.length > 20) historyStack.shift();
     }
 
-    // Morphological erode + edge color decontamination (kills dark/white halos on logos & hair)
     function computeProcessedRGBA() {
       if (!origData || !rawMask) return;
       const erodePx = Number(slErode.value);
@@ -281,7 +305,6 @@
           const a = Math.round((origData[p + 3] * mask[i]) / 255);
 
           if (defringe && a > 4 && a < 235) {
-            // Pull clean RGB from nearest opaque interior foreground pixel
             let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
             for (let dy = -2; dy <= 2; dy++) {
               const ny = y + dy;
@@ -292,24 +315,17 @@
                 const ni = ny * imgW + nx;
                 if (mask[ni] >= 240) {
                   const np = ni * 4;
-                  sumR += origData[np];
-                  sumG += origData[np + 1];
-                  sumB += origData[np + 2];
-                  cnt++;
+                  sumR += origData[np]; sumG += origData[np + 1]; sumB += origData[np + 2]; cnt++;
                 }
               }
             }
             if (cnt > 0) {
-              d[p] = Math.round(sumR / cnt);
-              d[p + 1] = Math.round(sumG / cnt);
-              d[p + 2] = Math.round(sumB / cnt);
+              d[p] = Math.round(sumR / cnt); d[p + 1] = Math.round(sumG / cnt); d[p + 2] = Math.round(sumB / cnt);
             } else {
               d[p] = origData[p]; d[p + 1] = origData[p + 1]; d[p + 2] = origData[p + 2];
             }
           } else {
-            d[p] = origData[p];
-            d[p + 1] = origData[p + 1];
-            d[p + 2] = origData[p + 2];
+            d[p] = origData[p]; d[p + 1] = origData[p + 1]; d[p + 2] = origData[p + 2];
           }
           d[p + 3] = a;
         }
@@ -336,7 +352,6 @@
       else viewport.style.background = bgStyle;
     }
 
-    // Fast dirty-rect paint during brushing for zero lag
     function paintBrushAndFlush(cx, cy, targetAlpha) {
       const r = Number(slBrush.value) / 2;
       const softness = Number(slSoft.value) / 100;
@@ -379,7 +394,6 @@
       }
     }
 
-    // Perceptual color distance for Logo/Icon Magic Wand
     function colorDist(idx, r0, g0, b0) {
       const p = idx * 4;
       const dr = origData[p] - r0;
@@ -426,14 +440,13 @@
       renderFull();
     }
 
-    // Neural AI Background Removal (RMBG-1.4 / MODNet)
     async function runAutoRemoval() {
       if (!origData) return;
+      emptyOverlay.classList.add('hidden');
       const mode = engineSelect.value;
 
       if (mode === 'logo') {
         pushHistory();
-        // Multi-point perimeter sweep for logos/icons
         const pts = [
           [2, 2], [Math.floor(imgW / 2), 2], [imgW - 3, 2],
           [2, Math.floor(imgH / 2)], [imgW - 3, Math.floor(imgH / 2)],
@@ -527,43 +540,57 @@
 
     autoBtn.addEventListener('click', runAutoRemoval);
 
-    // Sample Studio Subject
     function buildSampleStudioSubject() {
       imgW = 900; imgH = 600;
       const off = document.createElement('canvas');
       off.width = imgW; off.height = imgH;
       const octx = off.getContext('2d');
+
       const grad = octx.createLinearGradient(0, 0, imgW, imgH);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#1e293b');
+      grad.addColorStop(0, '#065f46');
+      grad.addColorStop(1, '#047857');
       octx.fillStyle = grad;
       octx.fillRect(0, 0, imgW, imgH);
-      octx.fillStyle = '#334155';
-      octx.fillRect(0, 420, imgW, 180);
 
-      // Stylized character/subject silhouette
-      octx.fillStyle = '#8b5cf6';
-      octx.beginPath();
-      octx.arc(450, 210, 72, 0, Math.PI * 2);
-      octx.fill();
-      octx.fillStyle = '#f8fafc';
-      octx.beginPath();
-      octx.roundRect(355, 290, 190, 220, 48);
-      octx.fill();
+      // Clean Cinema Lens Product Graphic
       octx.fillStyle = '#090914';
-      octx.font = 'bold 24px system-ui';
+      octx.beginPath();
+      octx.roundRect(290, 120, 320, 360, 44);
+      octx.fill();
+
+      const ringGrad = octx.createLinearGradient(320, 160, 580, 420);
+      ringGrad.addColorStop(0, '#8b5cf6');
+      ringGrad.addColorStop(1, '#ec4899');
+      octx.fillStyle = ringGrad;
+      octx.beginPath();
+      octx.arc(450, 290, 108, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#0f172a';
+      octx.beginPath();
+      octx.arc(450, 290, 74, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#38bdf8';
+      octx.beginPath();
+      octx.arc(425, 265, 16, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = '#f8fafc';
+      octx.font = 'bold 20px system-ui';
       octx.textAlign = 'center';
-      octx.fillText('SAMPLE SUBJECT', 450, 410);
+      octx.fillText('STUDIO LENS SAMPLE', 450, 444);
 
       origData = octx.getImageData(0, 0, imgW, imgH).data;
       rawMask = new Uint8Array(imgW * imgH).fill(255);
       historyStack = [];
       renderFull();
-      fitToViewport();
+      requestAnimationFrame(fitToViewport);
     }
 
     function loadFile(file) {
       if (!file || !file.type.startsWith('image/')) return;
+      emptyOverlay.classList.add('hidden');
       if (currentImageUrl) URL.revokeObjectURL(currentImageUrl);
       currentImageUrl = URL.createObjectURL(file);
       const img = new Image();
@@ -579,13 +606,18 @@
         rawMask = new Uint8Array(imgW * imgH).fill(255);
         historyStack = [];
         renderFull();
-        fitToViewport();
+        requestAnimationFrame(fitToViewport);
         statusMsg.textContent = `Loaded ${file.name} (${imgW}×${imgH}). Click Auto Remove Background!`;
       };
       img.src = currentImageUrl;
     }
 
-    // Pointer handling for Zoom, Pan, Wand, and Soft Brush
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      emptyOverlay.classList.add('hidden');
+      buildSampleStudioSubject();
+      statusMsg.textContent = 'Sample studio lens loaded. Try Logo mode or Auto Remove Background!';
+    });
+
     function getCanvasCoords(e) {
       const rect = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(imgW - 1, ((e.clientX - rect.left) / rect.width) * imgW));
@@ -594,7 +626,7 @@
     }
 
     function updateCursorVisual(e = null) {
-      const activeBrush = (tool === 'erase' || tool === 'restore') && !spaceHeld;
+      const activeBrush = (tool === 'erase' || tool === 'restore') && !spaceHeld && emptyOverlay.classList.contains('hidden');
       if (!activeBrush) {
         brushCursor.style.display = 'none';
         viewport.style.cursor = spaceHeld || tool === 'pan' ? 'grab' : tool === 'wand' ? 'crosshair' : 'default';
@@ -612,11 +644,12 @@
       }
     }
 
-    let action = null; // 'brush' | 'pan'
+    let action = null;
     let lastPt = null;
     let lastPan = null;
 
     viewport.addEventListener('pointerdown', (e) => {
+      if (!emptyOverlay.classList.contains('hidden')) return;
       if (spaceHeld || tool === 'pan' || e.button === 1 || e.button === 2) {
         action = 'pan';
         lastPan = { x: e.clientX, y: e.clientY };
@@ -656,14 +689,13 @@
     window.addEventListener('pointerup', () => { action = null; lastPt = null; lastPan = null; });
     viewport.addEventListener('contextmenu', (e) => e.preventDefault());
 
-    // Wheel zoom centered at pointer
     viewport.addEventListener('wheel', (e) => {
+      if (!emptyOverlay.classList.contains('hidden')) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.15 : 0.87;
       setZoom(zoom * factor, e.clientX, e.clientY);
     }, { passive: false });
 
-    // Keyboard shortcuts: Space to pan, Ctrl+Z to undo
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
@@ -680,14 +712,12 @@
       if (e.code === 'Space') { spaceHeld = false; updateCursorVisual(); }
     });
 
-    // Zoom toolbar buttons
     document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom * 1.25));
     document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom * 0.8));
     document.getElementById('zoom-fit').addEventListener('click', fitToViewport);
     document.getElementById('zoom-200').addEventListener('click', () => setZoom(2));
     document.getElementById('zoom-400').addEventListener('click', () => setZoom(4));
 
-    // Compare button
     const compareBtn = document.getElementById('compare-btn');
     compareBtn.addEventListener('pointerdown', () => { comparing = true; renderFull(); });
     window.addEventListener('pointerup', () => { if (comparing) { comparing = false; renderFull(); } });
@@ -763,6 +793,10 @@
       a.click();
       statusMsg.textContent = `Downloaded ${a.download}`;
     });
+
+    new ResizeObserver(() => {
+      if (origData && zoom <= 1.05) fitToViewport();
+    }).observe(viewport);
 
     buildSampleStudioSubject();
   </script>
