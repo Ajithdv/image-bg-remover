@@ -61,8 +61,8 @@
         </div>
 
         <select id="engine-select" aria-label="Background removal engine" class="w-full rounded-xl border border-white/15 bg-[#0b0b15] px-3 py-2 font-mono text-xs text-white outline-none focus:border-emerald-400">
-          <option value="rmbg">Auto AI · Person / Character / Product (RMBG-1.4)</option>
-          <option value="modnet">AI Portrait Fast · Human &amp; Hair (MODNet)</option>
+          <option value="modnet">Auto AI · Person &amp; Portrait Fast (MODNet)</option>
+          <option value="rmbg">AI Universal · Character, Product &amp; Logo (RMBG-1.4)</option>
           <option value="logo">Logo / Icon / Solid BG Cutout (Instant + De-Halo)</option>
         </select>
 
@@ -444,33 +444,25 @@
         return;
       }
 
-      const modelId = mode === 'modnet' ? 'Xenova/modnet' : 'briaai/RMBG-1.4';
+      const useRmbg = mode === 'rmbg';
+      const modelId = useRmbg ? 'briaai/RMBG-1.4' : 'Xenova/modnet';
       autoBtn.disabled = true;
       autoBtn.textContent = 'Running AI Engine...';
       aiProgWrap.classList.remove('hidden');
       aiProgBar.style.width = '5%';
       aiProgText.textContent = `Loading ${modelId} (cached after first use)...`;
 
-      try {
-        const { pipeline, RawImage } = await getTransformers();
-        if (!loadedModels[modelId]) {
-          const device = navigator.gpu ? 'webgpu' : 'wasm';
-          loadedModels[modelId] = await pipeline('background-removal', modelId, {
-            device,
-            progress_callback: (info) => {
-              if (info.status === 'progress' && typeof info.progress === 'number') {
-                const p = Math.round(info.progress);
-                aiProgBar.style.width = `${p}%`;
-                aiProgText.textContent = `Downloading AI model... ${p}%`;
-              }
-            },
-          });
+      const progress_callback = (info) => {
+        if (info.status === 'progress' && typeof info.progress === 'number') {
+          const p = Math.round(info.progress);
+          aiProgBar.style.width = `${p}%`;
+          aiProgText.textContent = `Downloading AI model... ${p}%`;
         }
+      };
 
-        aiProgBar.style.width = '100%';
-        aiProgText.textContent = 'Segmenting subject & refining hair/edges...';
+      try {
+        const { pipeline, AutoModel, AutoProcessor, RawImage } = await getTransformers();
 
-        // Build clean RGBA RawImage from original pixels
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = imgW;
         tempCanvas.height = imgH;
@@ -478,14 +470,50 @@
         const imgData = tctx.createImageData(imgW, imgH);
         imgData.data.set(origData);
         tctx.putImageData(imgData, 0, 0);
-
         const rawInput = await RawImage.fromCanvas(tempCanvas);
-        const output = await loadedModels[modelId](rawInput);
 
         pushHistory();
-        for (let i = 0; i < imgW * imgH; i++) {
-          rawMask[i] = output.data[i * 4 + 3];
+
+        if (useRmbg) {
+          if (!loadedModels[modelId]) {
+            const [model, processor] = await Promise.all([
+              AutoModel.from_pretrained('briaai/RMBG-1.4', {
+                config: { model_type: 'custom' },
+                progress_callback,
+              }),
+              AutoProcessor.from_pretrained('briaai/RMBG-1.4', {
+                config: {
+                  do_normalize: true, do_pad: false, do_rescale: true, do_resize: true,
+                  image_mean: [0.5, 0.5, 0.5], feature_extractor_type: 'ImageFeatureExtractor',
+                  image_std: [1, 1, 1], resample: 2, rescale_factor: 0.00392156862745098,
+                  size: { width: 1024, height: 1024 },
+                },
+              }),
+            ]);
+            loadedModels[modelId] = { model, processor };
+          }
+          aiProgBar.style.width = '100%';
+          aiProgText.textContent = 'Segmenting subject & refining edges...';
+          const { pixel_values } = await loadedModels[modelId].processor(rawInput);
+          const { output } = await loadedModels[modelId].model({ input: pixel_values });
+          const mask = await RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(imgW, imgH);
+          for (let i = 0; i < imgW * imgH; i++) {
+            rawMask[i] = mask.data[i];
+          }
+        } else {
+          if (!loadedModels[modelId]) {
+            loadedModels[modelId] = await pipeline('background-removal', modelId, {
+              progress_callback,
+            });
+          }
+          aiProgBar.style.width = '100%';
+          aiProgText.textContent = 'Segmenting portrait & refining hair/edges...';
+          const output = await loadedModels[modelId](rawInput);
+          for (let i = 0; i < imgW * imgH; i++) {
+            rawMask[i] = output.data[i * 4 + 3];
+          }
         }
+
         renderFull();
         statusMsg.textContent = `AI cutout complete (${modelId}). Use Zoom + Erase/Restore if needed.`;
       } catch (err) {
