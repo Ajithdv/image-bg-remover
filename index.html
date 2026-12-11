@@ -164,9 +164,14 @@
   </main>
 
   <script type="module">
-    import { pipeline, env, RawImage } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.web.js';
-
-    env.allowLocalModels = false;
+    let transformersLib = null;
+    async function getTransformers() {
+      if (!transformersLib) {
+        transformersLib = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
+        transformersLib.env.allowLocalModels = false;
+      }
+      return transformersLib;
+    }
 
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -447,6 +452,7 @@
       aiProgText.textContent = `Loading ${modelId} (cached after first use)...`;
 
       try {
+        const { pipeline, RawImage } = await getTransformers();
         if (!loadedModels[modelId]) {
           const device = navigator.gpu ? 'webgpu' : 'wasm';
           loadedModels[modelId] = await pipeline('background-removal', modelId, {
@@ -483,7 +489,7 @@
         renderFull();
         statusMsg.textContent = `AI cutout complete (${modelId}). Use Zoom + Erase/Restore if needed.`;
       } catch (err) {
-        statusMsg.textContent = `AI fallback active (${err?.message || 'network'}). Try Logo mode or Magic Wand.`;
+        statusMsg.textContent = `AI error: ${err?.message || 'Unable to run AI model'}. Try Logo mode or Magic Wand.`;
       } finally {
         autoBtn.disabled = false;
         autoBtn.textContent = 'Auto Remove Background';
